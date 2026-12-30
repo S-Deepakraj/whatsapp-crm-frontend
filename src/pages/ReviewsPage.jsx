@@ -65,6 +65,12 @@ export default function ReviewsPage() {
 
   useEffect(() => { reload(); }, [reload]);
 
+  // The store can briefly hold rows with nothing left to send (a reminder just
+  // confirmed, or rows from the "All" tab) until the due list reloads.
+  const visibleItems = tab === 'due'
+    ? items.filter((r) => r.status === 'active' && r.current_step)
+    : items;
+
   const automationOff = settings && settings.reviewAutomationEnabled === false;
   const missingUrl = settings && !settings.googleReviewUrl;
 
@@ -133,13 +139,13 @@ export default function ReviewsPage() {
 
       {loading ? (
         <p className="text-gray-500 text-sm">Loading…</p>
-      ) : items.length === 0 ? (
+      ) : visibleItems.length === 0 ? (
         <p className="text-gray-400 text-sm py-10 text-center bg-white rounded-xl border">
           {tab === 'due' ? 'Nothing to send right now.' : 'No review requests yet. Mark a report delivered on an order to start one.'}
         </p>
       ) : tab === 'due' ? (
         <ul className="space-y-3">
-          {items.map((r) => (
+          {visibleItems.map((r) => (
             <li key={r.id} className="bg-white rounded-xl shadow-sm border p-4 flex items-center justify-between gap-3 flex-wrap">
               <div className="space-y-1">
                 <Link to={`/customers/${r.customer_id}`} className="font-medium text-gray-800 hover:underline">
@@ -170,7 +176,7 @@ export default function ReviewsPage() {
               </tr>
             </thead>
             <tbody>
-              {items.map((r) => (
+              {visibleItems.map((r) => (
                 <Fragment key={r.id}>
                   <tr
                     onClick={() => setExpandedId(expandedId === r.id ? null : r.id)}
